@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import express,{Request,Response} from 'express';
-import sequelize from './database/sequelize';
+import db from './models/index';
 
 const app = express();
 app.use(express.json());
@@ -8,11 +8,66 @@ app.use(express.json());
 app.get('/', (req: Request, res: Response) => res.json({ ok: true }));
 
 
+app.post('/user', async (req: Request, res: Response) => {
+
+const { email, password } = req.body;
+
+try {
+  const user = await db.User.create({ email, password });
+  res.status(201).json(user);
+} catch (error) {
+  res.status(400).json({ error: 'Error creating user', details: error });
+}
+
+
+});
+
+
+
+app.get('/user/:id', async (req: Request, res: Response) => {
+
+
+try {
+    const id = req.params.id ;
+  const user = await db.User.findOne({ where: { id: id }, include: ['shipments'] });
+  res.status(201).json(user);
+} catch (error) {
+  res.status(400).json({ error: 'Error fetching user', details: error });
+}
+
+
+});
+
+
+
+app.post('/shipment', async (req: Request, res: Response) => {
+
+const shipmentData = {
+    waybill: req.body.waybill,
+    customerName: req.body.customerName,
+    customerPhone: req.body.customerPhone,
+    customerAddress: req.body.customerAddress,
+    destinationLatitude: req.body.destinationLatitude,
+    destinationLongitude: req.body.destinationLongitude,
+    userId: req.body.userId
+}
+
+try {
+  const shipment = await db.Shipment.create(shipmentData);
+  res.status(201).json(shipment);
+} catch (error) {
+  res.status(400).json({ error: 'Error creating shipment', details: error });
+}
+
+
+});
+
+
 const port = process.env.PORT || 3000;
 
 (async () => {
   try {
-    await sequelize.authenticate();
+    await db.sequelize.authenticate();
     console.log('Database connected');
     app.listen(port, () => console.log(`Server listening on ${port}`));
   } catch (err) {
