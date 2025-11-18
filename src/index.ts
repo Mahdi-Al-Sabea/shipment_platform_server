@@ -1,10 +1,27 @@
 import 'dotenv/config';
 import express,{Request,Response} from 'express';
 import db from './models/index';
+import UserController from './controllers/UserController';
+import helmet from 'helmet';
+import cors from 'cors';
+import morgan from 'morgan';
+import ShipmentController from './controllers/ShipmentController';
+import authenticateToken from './middlewares/authMiddleware';
 
 const app = express();
+app.use(helmet());
+app.use(cors({ origin: "*"}));
 app.use(express.json());
+app.use(morgan("dev"));
 
+
+app.post('/signup', UserController.signUp);
+app.post('/login', UserController.logIn);
+
+app.get('/user', authenticateToken, ShipmentController.getUser);
+
+
+/* 
 app.get('/', (req: Request, res: Response) => res.json({ ok: true }));
 
 
@@ -60,7 +77,7 @@ try {
 }
 
 
-});
+}); */
 
 
 const port = process.env.PORT || 3000;
