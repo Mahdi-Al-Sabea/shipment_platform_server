@@ -2,7 +2,6 @@
 import { object, string, number, date, InferType } from 'yup';
 
 let ShipmentUpdateSchema = object({
-  waybill: string().optional(),
   customerName: string().optional(),
   customerPhone: string().optional(),
   customerAddress: string().optional(),

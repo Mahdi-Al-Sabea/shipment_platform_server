@@ -7,11 +7,13 @@ import cors from 'cors';
 import morgan from 'morgan';
 import ShipmentController from './controllers/ShipmentController';
 import authenticateToken from './middlewares/authMiddleware';
+import cookieParser from "cookie-parser";
 
 const app = express();
 app.use(helmet());
 app.use(cors({ origin: "*"}));
 app.use(express.json());
+app.use(cookieParser());
 app.use(morgan("dev"));
 
 
@@ -19,6 +21,13 @@ app.post('/signup', UserController.signUp);
 app.post('/login', UserController.logIn);
 
 app.get('/user', authenticateToken, ShipmentController.getUser);
+
+app.put('/user/shipments/:id', authenticateToken, ShipmentController.updateShipment);
+app.get('/user/shipments/:id', authenticateToken, ShipmentController.getShipment);
+app.post('/user/shipments', authenticateToken, ShipmentController.createShipment);
+app.delete('/user/shipments/:id', authenticateToken, ShipmentController.deleteShipment);
+app.get('/user/shipments', authenticateToken, ShipmentController.getAllShipments);
+
 
 
 /* 

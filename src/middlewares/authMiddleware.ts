@@ -1,33 +1,16 @@
 import { Request, Response, NextFunction } from "express";
 import jwt, { TokenExpiredError } from "jsonwebtoken";
 import dotenv from "dotenv";
-
-// Import your custom helper functions
 import sendError from "../helpers/sendError";
-
-// Import the custom payload interface
 import { JwtPayload } from '../types/jwt'; 
 
-dotenv.config();
+const JWT_SECRET = process.env.JWT_SECRET;
 
-// 🚨 BEST PRACTICE: Check for secret at module load time
-//const JWT_SECRET = process.env.JWT_SECRET;
-const JWT_SECRET = '12312';
 
-if (!JWT_SECRET) {
-    // This will prevent the server from starting if the critical secret is missing.
-    throw new Error("FATAL ERROR: JWT_SECRET environment variable is not set.");
-}
-
-/**
- * Middleware to verify a JWT provided in the Authorization header.
- * Attaches the decoded user payload to req.user.
- */
 const authenticateToken = (req: Request, res: Response, next: NextFunction) => {
-    // 1. Extract Token
+
     const authHeader = req.headers.authorization;
-    // Format is typically "Bearer <token>"
-    const token = authHeader && authHeader.startsWith('Bearer ') ? authHeader.split(' ')[1] : undefined;
+    const token = req.cookies.token ;
 
     if (!token) {
         // Token is missing

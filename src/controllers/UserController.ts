@@ -21,7 +21,7 @@ const JWT_EXPIRES_IN= process.env.JWT_EXPIRES_IN;
 const signUp = async (req: Request, res: Response) => {
   try {
     const payload: SignUpPayload = req.body;
-    await SignUpPayloadSchema.validate(payload, {abortEarly: false});
+    await SignUpPayloadSchema.validate(payload, { abortEarly: false });
 
     const passwordHash = await bcrypt.hash(payload.password, 10);
 
@@ -36,10 +36,17 @@ const signUp = async (req: Request, res: Response) => {
       { expiresIn: Number(JWT_EXPIRES_IN) }
     );
 
-    return sendResponse(res, 201, "User created successfully", {
-      user: { id: user.id, email: user.email },
-      token,
+    res.cookie("token", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "none",
+      maxAge: Number(JWT_EXPIRES_IN) * 1000
     });
+
+    return sendResponse(res, 201, "User created successfully", {
+      user: { id: user.id, email: user.email }
+    });
+
   } catch (e: any) {
     if (e instanceof yup.ValidationError) {
       return sendError(res, 400, "Validation error", e.errors);
@@ -54,7 +61,8 @@ const signUp = async (req: Request, res: Response) => {
 const logIn = async (req: Request, res: Response) => {
   try {
     const payload: LogInPayload = req.body;
-    await logInPayloadSchema.validate(payload,{abortEarly:false});
+    await logInPayloadSchema.validate(payload, { abortEarly: false });
+
     const user = await db.User.findOne({ where: { email: payload.email } });;
     if (!user || !(await bcrypt.compare(payload.password, user.password))) {
       return sendError(res, 401, "Invalid email or password", {});
@@ -66,12 +74,19 @@ const logIn = async (req: Request, res: Response) => {
       { expiresIn: Number(JWT_EXPIRES_IN) }
     );
 
+    res.cookie("token", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "none",
+      maxAge: Number(JWT_EXPIRES_IN) * 1000
+    });
+
     return sendResponse(res, 200, "User logged in successfully", {
       user: { id: user.id, email: user.email },
-      token,
     });
+
   } catch (e: any) {
-        if (e instanceof yup.ValidationError) {
+    if (e instanceof yup.ValidationError) {
       return sendError(res, 400, "Validation error", e.errors);
     }
     return sendError(res, 500, "Server error", e.message);
