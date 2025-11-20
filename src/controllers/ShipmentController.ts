@@ -9,9 +9,7 @@ import { ShipmentResponseDTO } from "../interfaces/ShipmentResponseDTO";
 import { ShipmentCreateSchema } from "../interfaces/ShipmentCreateDTO";
 import { ShipmentUpdateSchema } from "../interfaces/ShipmentUpdateDTO";
 
-const getUser = async (req: Request, res: Response) => {
-  return sendResponse(res, 200, "User is authenticated", { user: req.user });
-};
+
 
 const getShipment = async (req: Request, res: Response) => {
   console.log("Get shipment called");
@@ -114,7 +112,6 @@ const getAllShipments = async (req: Request, res: Response) => {
 };
 
 export default {
-  getUser,
   getShipment,
   createShipment,
   updateShipment,

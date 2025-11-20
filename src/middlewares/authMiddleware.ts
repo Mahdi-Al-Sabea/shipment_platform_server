@@ -9,7 +9,6 @@ const JWT_SECRET = process.env.JWT_SECRET;
 
 const authenticateToken = (req: Request, res: Response, next: NextFunction) => {
 
-    const authHeader = req.headers.authorization;
     const token = req.cookies.token ;
 
     if (!token) {

@@ -11,7 +11,7 @@ import cookieParser from "cookie-parser";
 
 const app = express();
 app.use(helmet());
-app.use(cors({ origin: "*"}));
+app.use(cors({ origin: "http://localhost:5173", credentials: true }));
 app.use(express.json());
 app.use(cookieParser());
 app.use(morgan("dev"));
@@ -19,8 +19,8 @@ app.use(morgan("dev"));
 
 app.post('/signup', UserController.signUp);
 app.post('/login', UserController.logIn);
-
-app.get('/user', authenticateToken, ShipmentController.getUser);
+app.get('/checkAuth', authenticateToken, UserController.checkAuth);
+app.post('/logout', authenticateToken, UserController.logout);
 
 app.put('/user/shipments/:id', authenticateToken, ShipmentController.updateShipment);
 app.get('/user/shipments/:id', authenticateToken, ShipmentController.getShipment);
@@ -30,63 +30,6 @@ app.get('/user/shipments', authenticateToken, ShipmentController.getAllShipments
 
 
 
-/* 
-app.get('/', (req: Request, res: Response) => res.json({ ok: true }));
-
-
-app.post('/user', async (req: Request, res: Response) => {
-
-const { email, password } = req.body;
-
-try {
-  const user = await db.User.create({ email, password });
-  res.status(201).json(user);
-} catch (error) {
-  res.status(400).json({ error: 'Error creating user', details: error });
-}
-
-
-});
-
-
-
-app.get('/user/:id', async (req: Request, res: Response) => {
-
-
-try {
-    const id = req.params.id ;
-  const user = await db.User.findOne({ where: { id: id }, include: ['shipments'] });
-  res.status(201).json(user);
-} catch (error) {
-  res.status(400).json({ error: 'Error fetching user', details: error });
-}
-
-
-});
-
-
-
-app.post('/shipment', async (req: Request, res: Response) => {
-
-const shipmentData = {
-    waybill: req.body.waybill,
-    customerName: req.body.customerName,
-    customerPhone: req.body.customerPhone,
-    customerAddress: req.body.customerAddress,
-    destinationLatitude: req.body.destinationLatitude,
-    destinationLongitude: req.body.destinationLongitude,
-    userId: req.body.userId
-}
-
-try {
-  const shipment = await db.Shipment.create(shipmentData);
-  res.status(201).json(shipment);
-} catch (error) {
-  res.status(400).json({ error: 'Error creating shipment', details: error });
-}
-
-
-}); */
 
 
 const port = process.env.PORT || 3000;

@@ -18,6 +18,11 @@ const JWT_SECRET= process.env.JWT_SECRET;
 
 const JWT_EXPIRES_IN= process.env.JWT_EXPIRES_IN;
 
+
+const checkAuth = async (req: Request, res: Response) => {
+  return sendResponse(res, 200, "User is authenticated", { user: req.user });
+};
+
 const signUp = async (req: Request, res: Response) => {
   try {
     const payload: SignUpPayload = req.body;
@@ -38,8 +43,8 @@ const signUp = async (req: Request, res: Response) => {
 
     res.cookie("token", token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "none",
+      secure: false,
+      sameSite: "lax",
       maxAge: Number(JWT_EXPIRES_IN) * 1000
     });
 
@@ -76,8 +81,8 @@ const logIn = async (req: Request, res: Response) => {
 
     res.cookie("token", token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "none",
+      secure: false,
+      sameSite: "lax",
       maxAge: Number(JWT_EXPIRES_IN) * 1000
     });
 
@@ -93,4 +98,10 @@ const logIn = async (req: Request, res: Response) => {
   }
 };
 
-export default { signUp, logIn };
+
+const logout = async (req: Request, res: Response) => {
+  res.clearCookie("token");
+  return sendResponse(res, 200, "User logged out successfully", {});
+}
+
+export default { signUp, logIn, checkAuth, logout };
